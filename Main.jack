@@ -1,0 +1,316 @@
+class Main {
+
+    // Board Size Constants
+    function int StartX() { return 64; }
+    function int StartY() { return 40; }
+    function int CellW() { return 128; }
+    function int CellH() { return 64; }
+
+    function void main() {
+        // Game state variables
+        var int score;
+        var int lives;
+        var int timeLimit;
+
+        // variables for difficulty & timing
+        var int moleTimer;      // Counter for current mole lifetime
+        var int moleDuration;   // How long a mole stays
+
+        var int molePos;        // Current mole position
+        var int prevMolePos;
+
+        var int seed;
+        var int key;
+        var int newPos;
+
+
+        var boolean isHitInThisCycle;
+        var boolean gameRunning;
+
+        // Initialization
+        let score = 0;
+        let lives = 3;
+
+        let molePos = -1;
+        let prevMolePos = -1;
+
+        let moleDuration = 25;  // START SPEED: 25 ticks (1.25 seconds)
+        let moleTimer = moleDuration;
+
+        let isHitInThisCycle = false;
+
+        let timeLimit = 600;    // 30 seconds
+        let gameRunning = true;
+
+        //Title
+        do Screen.clearScreen();
+        do Main.drawTitle();
+        let seed = Main.waitEnterAndGetSeed();
+
+        // Game Start
+        do Screen.clearScreen();
+        do Main.drawGrid();
+        do Main.drawHUD(score, lives, timeLimit / 20);
+
+        // Main Game
+        while (gameRunning) {
+
+
+            if ((timeLimit = 0) | (timeLimit < 0)) { let gameRunning = false; }
+            if (lives = 0) { let gameRunning = false; }
+
+            if (gameRunning) {
+
+                // Scramble seed constantly
+                let seed = seed + 1;
+
+                if (moleTimer > moleDuration) { // Time to switch mole
+
+                    // Check if missed
+                    if ((molePos > -1) & (~isHitInThisCycle)) {
+                         let lives = lives - 1;
+                         do Main.drawHUD(score, lives, timeLimit / 20);
+                         if (lives = 0) { let gameRunning = false; }
+                    }
+
+                    // Erase old
+                    if (molePos > -1) {
+                        do Main.eraseMole(molePos);
+                    }
+
+                    // Spawn new (if game continues)
+                    if (gameRunning) {
+
+                        let newPos = Main.rand(seed, 9);
+
+                        while ( (newPos = molePos) | (newPos = prevMolePos) ) {
+                            let seed = seed + 233; // Aggressive seed change
+                            let newPos = Main.rand(seed, 9);
+                        }
+
+                        // Update history
+                        let prevMolePos = molePos;
+                        let molePos = newPos;
+
+                        do Main.drawMole(molePos);
+
+                        let isHitInThisCycle = false;
+                        let moleTimer = 0; // Reset timer for this mole
+                    }
+                }
+
+                let key = Keyboard.keyPressed();
+
+                if (gameRunning & (~isHitInThisCycle)) {
+                    if (Main.checkHit(key, molePos)) {
+                        let score = score + 1;
+                        let isHitInThisCycle = true;
+
+                        // Every 5 points, make it faster
+                        if (Main.mod(score, 5) = 0) {
+                            if (moleDuration > 10) {
+                                let moleDuration = moleDuration - 2;
+                            }
+                        }
+
+                        let seed = (seed * 13) + key;
+
+                        do Main.eraseMole(molePos);
+                        do Main.drawHUD(score, lives, timeLimit / 20);
+                    }
+                }
+
+                do Sys.wait(50);
+
+                let moleTimer = moleTimer + 1;
+                let timeLimit = timeLimit - 1;
+
+                if (Main.mod(timeLimit, 20) = 0) {
+                    do Main.drawHUD(score, lives, timeLimit / 20);
+                }
+            }
+        }
+
+        // Game Over
+        do Sys.wait(500);
+        do Screen.clearScreen();
+
+        // Draw Frame
+        do Screen.drawRectangle(100, 60, 412, 190);
+        do Screen.setColor(false);
+        do Screen.drawRectangle(105, 65, 407, 185);
+        do Screen.setColor(true);
+
+        if (lives > 0) {
+            do Output.moveCursor(8, 26);
+            do Output.printString("TIME'S UP!");
+            do Output.moveCursor(10, 22);
+            do Output.printString("Well Played!");
+        }
+        else {
+            do Output.moveCursor(8, 26);
+            do Output.printString("GAME OVER");
+            do Output.moveCursor(10, 20);
+            do Output.printString("(Out of lives)");
+        }
+
+        do Output.moveCursor(12, 22);
+        do Output.printString("Final Score: ");
+        do Output.printInt(score);
+
+        do Output.moveCursor(14, 20);
+        do Output.printString("Press RESET to play");
+
+        // Infinite loop to prevent ERR6
+        while (true) { }
+        return;
+    }
+
+    function void drawTitle() {
+        do Output.moveCursor(8, 20);
+        do Output.printString("WHACK-A-MOLE JACK");
+        do Output.moveCursor(10, 15);
+        do Output.printString("Press ENTER to start");
+        do Output.moveCursor(12, 10);
+        do Output.printString("Use Numpad 1-9 to hit!");
+        return;
+    }
+
+    function int waitEnterAndGetSeed() {
+        var char key;
+        var int counter;
+        let counter = 0;
+        while (true) {
+            let key = Keyboard.keyPressed();
+            let counter = counter + 1;
+            if (key = 128) { return counter; }
+            if (counter = 32000) { let counter = 0; }
+        }
+        return 0;
+    }
+
+    function void drawHUD(int score, int lives, int timeSeconds) {
+        do Output.moveCursor(0, 2);
+        do Output.printString("Score: ");
+        do Output.printInt(score);
+
+        do Output.moveCursor(0, 25);
+        do Output.printString("Lives: ");
+        do Output.printInt(lives);
+
+        do Output.moveCursor(0, 45);
+        do Output.printString("Time: ");
+        if (timeSeconds < 0) { let timeSeconds = 0; }
+        do Output.printInt(timeSeconds);
+        do Output.printString("  ");
+        return;
+    }
+
+    function boolean checkHit(int key, int molePos) {
+        var int pressedPos;
+        if ((key > 48) & (key < 58)) {
+            let pressedPos = key - 49;
+            if (pressedPos = molePos) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Graphics
+
+    function void drawGrid() {
+        var int x, y, cw, ch;
+        var int i;
+
+        let x = Main.StartX();
+        let y = Main.StartY();
+        let cw = Main.CellW();
+        let ch = Main.CellH();
+
+        let i = 0;
+        while (i < 4) {
+            do Screen.drawLine(x, y + (i*ch), x + (3*cw), y + (i*ch));
+            let i = i + 1;
+        }
+
+        let i = 0;
+        while (i < 4) {
+            do Screen.drawLine(x + (i*cw), y, x + (i*cw), y + (3*ch));
+            let i = i + 1;
+        }
+
+        do Main.drawCellNumber(0, 1); do Main.drawCellNumber(1, 2); do Main.drawCellNumber(2, 3);
+        do Main.drawCellNumber(3, 4); do Main.drawCellNumber(4, 5); do Main.drawCellNumber(5, 6);
+        do Main.drawCellNumber(6, 7); do Main.drawCellNumber(7, 8); do Main.drawCellNumber(8, 9);
+
+        return;
+    }
+
+    function void drawCellNumber(int pos, int num) {
+        var int r, c;
+        let c = Main.mod(pos, 3);
+        let r = pos / 3;
+        do Output.moveCursor(4 + (r * 6), 9 + (c * 16));
+        do Output.printInt(num);
+        return;
+    }
+
+    function void drawMole(int pos) {
+        var int memAddressOffset;
+        var int x, y;
+        var int col;
+        var int row;
+
+        if (pos < 0) { return; }
+
+        let col = Main.mod(pos, 3);
+        let row = pos / 3;
+
+        let x = Main.StartX() + (col * Main.CellW());
+        let y = Main.StartY() + (row * Main.CellH());
+
+        let x = x + 32;
+        let y = y + 19;
+
+        let memAddressOffset = (y * 32) + (x / 16);
+
+        do MoleArt.draw(memAddressOffset);
+        return;
+    }
+
+    function void eraseMole(int pos) {
+        var int x, y;
+        var int col, row;
+
+        if (pos < 0) { return; }
+
+        let col = Main.mod(pos, 3);
+        let row = pos / 3;
+
+        let x = Main.StartX() + (col * Main.CellW());
+        let y = Main.StartY() + (row * Main.CellH());
+
+        let x = x + 32;
+        let y = y + 19;
+
+        do Screen.setColor(false);
+        do Screen.drawRectangle(x, y, x + 48, y + 26);
+        do Screen.setColor(true);
+        return;
+    }
+
+
+    function int mod(int a, int m) {
+        return a - ((a / m) * m);
+    }
+
+    function int rand(int inSeed, int range) {
+        var int x;
+        let x = (inSeed * 251) + 12347;
+        if (x < 0) {
+            let x = x & 32767;
+        }
+        return Main.mod(x, range);
+    }
+}

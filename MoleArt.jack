@@ -1,0 +1,86 @@
+class MoleArt {
+
+    // Draws the mole using direct memory access (Bitmap)
+    // Assumes the sprite is roughly 3 words wide (48 pixels) and 26 pixels high
+    function void draw(int location) {
+        var int memAddress;
+        let memAddress = 16384 + location;
+
+        // column 0
+        do Memory.poke(memAddress, 12288);
+        do Memory.poke(memAddress +32, -1024);
+        do Memory.poke(memAddress +64, -12800);
+        do Memory.poke(memAddress +96, -14848);
+        do Memory.poke(memAddress +128, -31232);
+        do Memory.poke(memAddress +160, 512);
+        do Memory.poke(memAddress +192, 1536);
+        do Memory.poke(memAddress +224, 31744);
+        do Memory.poke(memAddress +256, 14336);
+        do Memory.poke(memAddress +288, -28672);
+        do Memory.poke(memAddress +320, 6144);
+        do Memory.poke(memAddress +352, 2048);
+        do Memory.poke(memAddress +384, 2048);
+        do Memory.poke(memAddress +416, 2048);
+        do Memory.poke(memAddress +448, 2048);
+        do Memory.poke(memAddress +480, 2048);
+        do Memory.poke(memAddress +512, 2048);
+        do Memory.poke(memAddress +544, 3072);
+        do Memory.poke(memAddress +576, 8188);
+        do Memory.poke(memAddress +608, 8191);
+        do Memory.poke(memAddress +640, 8191);
+        do Memory.poke(memAddress +672, 32767);
+        do Memory.poke(memAddress +704, -2);
+        do Memory.poke(memAddress +736, -4);
+        do Memory.poke(memAddress +768, -64);
+        do Memory.poke(memAddress +800, -4096);
+        // column 1
+        do Memory.poke(memAddress +1, 8188);
+        do Memory.poke(memAddress +33, -20466);
+        do Memory.poke(memAddress +65, -8189);
+        do Memory.poke(memAddress +97, -16383);
+        do Memory.poke(memAddress +129, 16385);
+        do Memory.poke(memAddress +257, 30735);
+        do Memory.poke(memAddress +289, 27661);
+        do Memory.poke(memAddress +321, 30735);
+        do Memory.poke(memAddress +353, 30735);
+        do Memory.poke(memAddress +385, 448);
+        do Memory.poke(memAddress +417, 448);
+        do Memory.poke(memAddress +449, 992);
+        do Memory.poke(memAddress +481, 8194);
+        do Memory.poke(memAddress +513, 12294);
+        do Memory.poke(memAddress +545, 7196);
+        do Memory.poke(memAddress +577, 2032);
+        do Memory.poke(memAddress +705, -8189);
+        do Memory.poke(memAddress +737, -1);
+        do Memory.poke(memAddress +769, -1);
+        do Memory.poke(memAddress +801, -1);
+        // column 2
+        do Memory.poke(memAddress +2, 7);
+        do Memory.poke(memAddress +34, 31);
+        do Memory.poke(memAddress +66, 48);
+        do Memory.poke(memAddress +98, 48);
+        do Memory.poke(memAddress +130, 48);
+        do Memory.poke(memAddress +162, 48);
+        do Memory.poke(memAddress +194, 54);
+        do Memory.poke(memAddress +226, 31);
+        do Memory.poke(memAddress +258, 4);
+        do Memory.poke(memAddress +290, 12);
+        do Memory.poke(memAddress +322, 8);
+        do Memory.poke(memAddress +354, 8);
+        do Memory.poke(memAddress +386, 8);
+        do Memory.poke(memAddress +418, 24);
+        do Memory.poke(memAddress +450, 16);
+        do Memory.poke(memAddress +482, 16);
+        do Memory.poke(memAddress +514, 16);
+        do Memory.poke(memAddress +546, 496);
+        do Memory.poke(memAddress +578, 4088);
+        do Memory.poke(memAddress +610, 8188);
+        do Memory.poke(memAddress +642, 16382);
+        do Memory.poke(memAddress +674, 8191);
+        do Memory.poke(memAddress +706, 8191);
+        do Memory.poke(memAddress +738, 2047);
+        do Memory.poke(memAddress +770, 255);
+        do Memory.poke(memAddress +802, 1);
+        return;
+    }
+}
